@@ -135,17 +135,15 @@ export default function RoiCalculator() {
               <div
                 className={styles.metric}
                 style={{
-                  background: isPositive
-                    ? "var(--accent-bg)"
-                    : "rgba(192,57,43,0.10)",
+                  background: isPositive ? "var(--accent-bg)" : "var(--surface-2)",
                 }}
               >
-                <p className={styles.metricLabel} style={{ color: isPositive ? "var(--accent)" : "#C0392B", opacity: 0.85 }}>
+                <p className={styles.metricLabel} style={{ color: isPositive ? "var(--accent)" : "var(--text-muted)", opacity: 0.85 }}>
                   Annual Net Savings
                 </p>
                 <p
                   className={styles.metricValue}
-                  style={{ color: isPositive ? "var(--accent)" : "#C0392B" }}
+                  style={{ color: isPositive ? "var(--accent)" : "var(--text-secondary)" }}
                 >
                   {fmt(results.netSavings)}
                 </p>

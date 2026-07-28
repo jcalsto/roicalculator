@@ -139,7 +139,7 @@ export default function RoiChart({ data }: { data: ChartData }) {
         ctx.fillText(fmtShort(g.cost), gx + barW / 2, costY - 3);
       }
       if (g.value > 0) {
-        ctx.fillStyle = g.value >= g.cost ? valueColor : "#C0392B";
+        ctx.fillStyle = mutedColor;
         ctx.fillText(fmtShort(g.value), gx + barW + barGap + barW / 2, valY - 3);
       }
 
