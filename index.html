@@ -1,0 +1,620 @@
+<title>ROI Calculator</title>
+
+<style>
+:root {
+  --bg: #F2F5FC;
+  --surface: #FFFFFF;
+  --surface-2: #EDF1FA;
+  --border: #DBE0EF;
+  --text-primary: #18213A;
+  --text-secondary: #52607A;
+  --text-muted: #8C97B0;
+  --accent: #0C7A6A;
+  --accent-bg: #E0F3EF;
+  --chart-cost: #C4CBDE;
+  --chart-value: #0C7A6A;
+  --shadow: 0 2px 8px rgba(24,33,58,0.07), 0 0 0 1px rgba(24,33,58,0.05);
+  --r: 6px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0C1120;
+    --surface: #141C2F;
+    --surface-2: #1B2438;
+    --border: #25304A;
+    --text-primary: #EBF0FD;
+    --text-secondary: #8C97B0;
+    --text-muted: #4E5E7A;
+    --accent: #2DBFA2;
+    --accent-bg: rgba(45,191,162,0.13);
+    --chart-cost: #25304A;
+    --chart-value: #2DBFA2;
+    --shadow: 0 2px 12px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.04);
+  }
+}
+
+:root[data-theme="light"] {
+  --bg: #F2F5FC;
+  --surface: #FFFFFF;
+  --surface-2: #EDF1FA;
+  --border: #DBE0EF;
+  --text-primary: #18213A;
+  --text-secondary: #52607A;
+  --text-muted: #8C97B0;
+  --accent: #0C7A6A;
+  --accent-bg: #E0F3EF;
+  --chart-cost: #C4CBDE;
+  --chart-value: #0C7A6A;
+  --shadow: 0 2px 8px rgba(24,33,58,0.07), 0 0 0 1px rgba(24,33,58,0.05);
+}
+
+:root[data-theme="dark"] {
+  --bg: #0C1120;
+  --surface: #141C2F;
+  --surface-2: #1B2438;
+  --border: #25304A;
+  --text-primary: #EBF0FD;
+  --text-secondary: #8C97B0;
+  --text-muted: #4E5E7A;
+  --accent: #2DBFA2;
+  --accent-bg: rgba(45,191,162,0.13);
+  --chart-cost: #25304A;
+  --chart-value: #2DBFA2;
+  --shadow: 0 2px 12px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.04);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  padding: 52px 20px 80px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 800px; margin: 0 auto; }
+
+/* ── Header ─────────────────────────────────────── */
+.header { margin-bottom: 40px; }
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.eyebrow::before {
+  content: '';
+  display: block;
+  width: 20px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 1px;
+}
+
+h1 {
+  font-size: clamp(24px, 4vw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  text-wrap: balance;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  max-width: 480px;
+}
+
+/* ── Grid ────────────────────────────────────────── */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.full { grid-column: 1 / -1; }
+
+@media (max-width: 580px) {
+  .grid { grid-template-columns: 1fr; }
+}
+
+/* ── Card ────────────────────────────────────────── */
+.card {
+  background: var(--surface);
+  border-radius: var(--r);
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+
+.card-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+/* ── Inputs ──────────────────────────────────────── */
+.field + .field { margin-top: 16px; }
+
+.field > label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.input-row {
+  display: flex;
+  align-items: stretch;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  transition: border-color 0.12s, box-shadow 0.12s, background 0.12s;
+}
+
+.input-row:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+  background: var(--surface);
+}
+
+.affix {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  user-select: none;
+  flex-shrink: 0;
+}
+
+.affix.pre { border-right: 1px solid var(--border); }
+.affix.suf { border-left: 1px solid var(--border); }
+
+input[type="number"] {
+  flex: 1;
+  width: 0;
+  padding: 9px 10px;
+  font-size: 15px;
+  font-family: inherit;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  background: transparent;
+  border: none;
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+/* ── Metrics ─────────────────────────────────────── */
+.metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.metric {
+  background: var(--surface-2);
+  border-radius: 5px;
+  padding: 14px 16px;
+  transition: background 0.2s;
+}
+
+.metric.primary {
+  background: var(--accent-bg);
+}
+
+.metric-label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.metric.primary .metric-label {
+  color: var(--accent);
+  opacity: 0.8;
+}
+
+.metric-value {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  line-height: 1.15;
+  transition: color 0.2s;
+}
+
+.metric.primary .metric-value { color: var(--accent); }
+
+.metric-note {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 3px;
+}
+
+/* ── Chart ───────────────────────────────────────── */
+.chart-body {
+  margin-top: 18px;
+  position: relative;
+  height: 220px;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.legend-swatch {
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+</style>
+
+<div class="wrap">
+  <header class="header">
+    <p class="eyebrow">Return on Investment</p>
+    <h1>ROI Calculator</h1>
+    <p class="subtitle">Estimate annual returns from time recaptured and operational efficiency. Adjust the inputs to model your scenario.</p>
+  </header>
+
+  <div class="grid">
+
+    <!-- Inputs -->
+    <div class="card">
+      <p class="card-label">Your Numbers</p>
+
+      <div class="field">
+        <label for="monthly-spend">Monthly Investment</label>
+        <div class="input-row">
+          <span class="affix pre">$</span>
+          <input type="number" id="monthly-spend" value="5000" min="0" step="100">
+          <span class="affix suf">/ mo</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="hours-saved">Hours Saved per Week</label>
+        <div class="input-row">
+          <input type="number" id="hours-saved" value="20" min="0" step="1" style="padding-left:14px">
+          <span class="affix suf">hrs / wk</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="hourly-cost">Fully-Loaded Hourly Rate</label>
+        <div class="input-row">
+          <span class="affix pre">$</span>
+          <input type="number" id="hourly-cost" value="75" min="0" step="5">
+          <span class="affix suf">/ hr</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Outputs -->
+    <div class="card">
+      <p class="card-label">Projected Returns</p>
+      <div class="metrics">
+        <div class="metric primary">
+          <p class="metric-label">Annual Net Savings</p>
+          <p class="metric-value" id="out-net">—</p>
+          <p class="metric-note">After investment</p>
+        </div>
+        <div class="metric">
+          <p class="metric-label">Payback Period</p>
+          <p class="metric-value" id="out-payback">—</p>
+          <p class="metric-note">Months to break even</p>
+        </div>
+        <div class="metric">
+          <p class="metric-label">Gross Value / Year</p>
+          <p class="metric-value" id="out-gross">—</p>
+          <p class="metric-note">Hours recovered</p>
+        </div>
+        <div class="metric">
+          <p class="metric-label">First-Year ROI</p>
+          <p class="metric-value" id="out-roi">—</p>
+          <p class="metric-note">Return on spend</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="card full">
+      <p class="card-label">Cumulative Value vs. Investment — Year 1 &amp; Year 2</p>
+      <div class="chart-body">
+        <canvas id="roi-chart"></canvas>
+      </div>
+      <div class="chart-legend">
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:var(--chart-cost)"></div>
+          <span>Cumulative Investment</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-swatch" style="background:var(--chart-value)"></div>
+          <span>Cumulative Value Generated</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ── Helpers ──────────────────────────────────────────────────────────────────
+function fmt(n) {
+  const abs = Math.abs(n);
+  const s = n < 0 ? '-' : '';
+  if (abs >= 1e6) return s + '$' + (abs / 1e6).toFixed(2) + 'M';
+  if (abs >= 1e3) return s + '$' + (abs / 1e3).toFixed(0) + 'k';
+  return s + '$' + Math.round(abs);
+}
+
+function fmtShort(n) {
+  const abs = Math.abs(n);
+  const s = n < 0 ? '-' : '';
+  if (abs >= 1e6) return s + '$' + (abs / 1e6).toFixed(1) + 'M';
+  if (abs >= 1e3) return s + '$' + Math.round(abs / 1e3) + 'k';
+  return s + '$' + Math.round(abs);
+}
+
+function getVal(id) {
+  return parseFloat(document.getElementById(id).value) || 0;
+}
+
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function lerp(a, b, t) { return a + (b - a) * t; }
+function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+
+// ── Chart state ───────────────────────────────────────────────────────────────
+let target = { y1c: 0, y1v: 0, y2c: 0, y2v: 0 };
+let from   = { y1c: 0, y1v: 0, y2c: 0, y2v: 0 };
+let animId = null;
+let animT0 = null;
+const ANIM_MS = 450;
+
+// ── Calculate ─────────────────────────────────────────────────────────────────
+function calculate() {
+  const monthly = getVal('monthly-spend');
+  const hours   = getVal('hours-saved');
+  const rate    = getVal('hourly-cost');
+
+  const annualInvest = monthly * 12;
+  const grossValue   = hours * 52 * rate;
+  const netSavings   = grossValue - annualInvest;
+  const roi          = annualInvest > 0 ? (netSavings / annualInvest) * 100 : null;
+  const monthlyGross = grossValue / 12;
+
+  // Payback
+  let paybackText = '—';
+  if (monthlyGross > 0) {
+    const pb = monthly / monthlyGross;
+    if (pb <= 0.05) paybackText = 'Immediate';
+    else if (pb < 1)  paybackText = Math.round(pb * 30) + ' days';
+    else              paybackText = pb.toFixed(1) + ' mo';
+  }
+
+  // Update metric cards
+  document.getElementById('out-net').textContent     = fmt(netSavings);
+  document.getElementById('out-gross').textContent   = fmt(grossValue);
+  document.getElementById('out-payback').textContent = paybackText;
+  document.getElementById('out-roi').textContent     = roi !== null ? Math.round(roi) + '%' : '—';
+
+  // Color the primary metric
+  const primaryCard = document.getElementById('out-net').closest('.metric');
+  const isPositive  = netSavings >= 0;
+  primaryCard.style.background  = isPositive ? 'var(--accent-bg)' : 'rgba(192,57,43,0.10)';
+  document.getElementById('out-net').style.color = isPositive ? 'var(--accent)' : '#C0392B';
+
+  // Animate chart
+  from   = { ...target };
+  target = { y1c: annualInvest, y1v: grossValue, y2c: annualInvest * 2, y2v: grossValue * 2 };
+  animT0 = null;
+  if (animId) cancelAnimationFrame(animId);
+  animId = requestAnimationFrame(animStep);
+}
+
+function animStep(ts) {
+  if (animT0 === null) animT0 = ts;
+  const t = Math.min((ts - animT0) / ANIM_MS, 1);
+  const e = easeOut(t);
+  const cur = {
+    y1c: lerp(from.y1c, target.y1c, e),
+    y1v: lerp(from.y1v, target.y1v, e),
+    y2c: lerp(from.y2c, target.y2c, e),
+    y2v: lerp(from.y2v, target.y2v, e),
+  };
+  drawChart(cur);
+  if (t < 1) animId = requestAnimationFrame(animStep);
+}
+
+// ── Draw chart ────────────────────────────────────────────────────────────────
+function drawChart(d) {
+  const canvas = document.getElementById('roi-chart');
+  const wrap   = canvas.parentElement;
+  const dpr    = window.devicePixelRatio || 1;
+  const W      = wrap.clientWidth;
+  const H      = wrap.clientHeight;
+
+  canvas.width  = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width  = W + 'px';
+  canvas.style.height = H + 'px';
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, W, H);
+
+  const FONT = '11px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
+  const costColor   = cssVar('--chart-cost');
+  const valueColor  = cssVar('--chart-value');
+  const mutedColor  = cssVar('--text-muted');
+  const secondColor = cssVar('--text-secondary');
+  const borderColor = cssVar('--border');
+
+  const PL = 58, PR = 16, PT = 12, PB = 36;
+  const cW = W - PL - PR;
+  const cH = H - PT - PB;
+
+  // Nice max
+  const rawMax = Math.max(d.y1c, d.y1v, d.y2c, d.y2v, 100);
+  const mag    = Math.pow(10, Math.floor(Math.log10(rawMax)));
+  const niceMax = Math.ceil(rawMax / mag) * mag;
+
+  // Grid lines
+  ctx.font = FONT;
+  const ticks = 4;
+  for (let i = 0; i <= ticks; i++) {
+    const val = (niceMax / ticks) * i;
+    const y   = PT + cH - (val / niceMax) * cH;
+
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth   = 1;
+    ctx.globalAlpha = i === 0 ? 0.9 : 0.35;
+    ctx.beginPath();
+    ctx.moveTo(PL, y);
+    ctx.lineTo(W - PR, y);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    ctx.fillStyle   = mutedColor;
+    ctx.textAlign   = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(fmtShort(val), PL - 8, y);
+  }
+
+  // Bar groups
+  const groups = [
+    { label: 'Year 1', cost: d.y1c, value: d.y1v },
+    { label: 'Year 2', cost: d.y2c, value: d.y2v },
+  ];
+
+  const groupW = cW / groups.length;
+  const barW   = Math.min((groupW * 0.55 - 5) / 2, 56);
+  const barGap = 6;
+  const groupPad = (groupW - barW * 2 - barGap) / 2;
+
+  function roundedTop(ctx, x, y, w, h, r) {
+    if (h < 1) return;
+    r = Math.min(r, h / 2, w / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h);
+    ctx.lineTo(x, y + h);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  groups.forEach((g, i) => {
+    const gx   = PL + i * groupW + groupPad;
+    const base = PT + cH;
+
+    const costH  = Math.max((g.cost  / niceMax) * cH, 0);
+    const valueH = Math.max((g.value / niceMax) * cH, 0);
+    const costY  = base - costH;
+    const valY   = base - valueH;
+
+    // Cost bar
+    ctx.fillStyle = costColor;
+    roundedTop(ctx, gx, costY, barW, costH, 3);
+
+    // Value bar
+    ctx.fillStyle = valueColor;
+    roundedTop(ctx, gx + barW + barGap, valY, barW, valueH, 3);
+
+    // Value labels above bars
+    ctx.font = '10.5px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
+    ctx.textBaseline = 'bottom';
+    ctx.textAlign = 'center';
+
+    if (g.cost > 0) {
+      ctx.fillStyle = mutedColor;
+      ctx.fillText(fmtShort(g.cost), gx + barW / 2, costY - 3);
+    }
+    if (g.value > 0) {
+      ctx.fillStyle = g.value >= g.cost ? valueColor : '#C0392B';
+      ctx.fillText(fmtShort(g.value), gx + barW + barGap + barW / 2, valY - 3);
+    }
+
+    // Group label
+    ctx.fillStyle    = secondColor;
+    ctx.font         = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign    = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(g.label, PL + i * groupW + groupW / 2, base + 10);
+  });
+
+  // Baseline
+  const baseY = PT + cH;
+  ctx.strokeStyle = borderColor;
+  ctx.lineWidth   = 1;
+  ctx.globalAlpha = 0.9;
+  ctx.beginPath();
+  ctx.moveTo(PL, baseY);
+  ctx.lineTo(W - PR, baseY);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
+// ── Event listeners ───────────────────────────────────────────────────────────
+['monthly-spend', 'hours-saved', 'hourly-cost'].forEach(id => {
+  document.getElementById(id).addEventListener('input', calculate);
+});
+
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => drawChart(target), 80);
+});
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+calculate();
+</script>
